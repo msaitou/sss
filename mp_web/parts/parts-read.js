@@ -58,6 +58,7 @@ class PartsRead extends BaseWebDriverWrapper {
           if (await this.isExistEle(sele[0], true, 2000)) {
             await this.ignoreKoukoku();
             eles = await this.getEles(sele[0], 3000);
+            await this.hideOverlay();
             await this.clickEle(eles[eles.length - 1], 2000, 150);
             await this.ignoreKoukoku();
             if (await this.isExistEle(sele[6], true, 3000)) {
@@ -66,6 +67,7 @@ class PartsRead extends BaseWebDriverWrapper {
                 for (let i = 0, max = eles.length; i < max; i++) {
                   // 次へボタンの分
                   if (await eles[i].isDisplayed()) {
+            await this.hideOverlay();
                     // let el = await this.getEle(sele[2], 3000); // 見えてるボタン
                     // await this.clickEle(eles[i], 1000);
                     await this.exeScriptNoTimeOut(`arguments[0].click()`, eles[i]);
@@ -77,6 +79,7 @@ class PartsRead extends BaseWebDriverWrapper {
                 for (let i = 0; eles && 0 < eles.length && i < limit; i++) {
                   // 次へボタンの分
                   if (await eles[i].isDisplayed()) {
+            await this.hideOverlay();
                     // await this.exeScriptNoTimeOut(`arguments[0].click()`, eles[i]);
                     const clicked = await this.clickEle(eles[i], 1500, 150);
                     if (!clicked) break;
@@ -107,6 +110,7 @@ class PartsRead extends BaseWebDriverWrapper {
             }
           } else {
             // このページに読むものがないので前のページに移動
+            await this.hideOverlay();
             await this.movePrevPage();
             isReaded = false;
             i--; // ノーカン
@@ -156,13 +160,18 @@ class PartsRead extends BaseWebDriverWrapper {
     }
   }
   async hideOverlay() {
-    let seleOver = ["div.overlay-item a.button-close"];
-    if (await this.silentIsExistEle(seleOver[0], true, 3000)) {
-      let ele = await this.getEle(seleOver[0], 2000);
-      if (await ele.isDisplayed()) {
-        await this.clickEle(ele, 2000);
-      } else this.logger.debug("オーバーレイは表示されてないです");
+    let seleOver = ["div.overlay-item a.button-close",
+      "#gn_interstitial_close_icon",
+    ];
+    for (let s of seleOver) {
+      if (await this.silentIsExistEle(s, true, 3000)) {
+        let ele = await this.getEle(s, 2000);
+        if (await ele.isDisplayed()) {
+          await this.clickEle(ele, 2000);
+        } else this.logger.debug("オーバーレイは表示されてないです");
+      }
     }
+
   }
   async exchange() {
     let exSele = ["a.stamp__btn[href*='exchange']", "input.exchange__btn", "a.stamp__btn.stamp__btn-return"];

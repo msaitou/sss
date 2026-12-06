@@ -265,24 +265,25 @@ class CitCommon extends CitMissonSupper {
         // 私はロボットではありませんチェック　オン
         // その前に、frameが違うので、recaptchaのフレームに切り替える
         // <iframe title="reCAPTCHA" src="https://www.recaptcha.net/recaptcha/api2/anchor?ar=1&amp;k=6Le4XxITAAAAAPglAF9EweDm7t1UM-IA9lHKP3ye&amp;co=aHR0cHM6Ly9wZXguanA6NDQz&amp;hl=ja&amp;v=Ixi5IiChXmIG6rRkjUa1qXHT&amp;size=normal&amp;cb=agnd7j2qgvem" width="304" height="78" role="presentation" name="a-6edalsgmrj9e" frameborder="0" scrolling="no" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation allow-modals allow-popups-to-escape-sandbox"></iframe>
-        let iframe = await this.getEle(seleRecap.auth_iframe, 1000);
-        await driver.switchTo().frame(iframe); // 違うフレームなのでそっちをターゲットに
-        inputEle = await this.getEle(seleRecap.auth, 1000);
-        await inputEle.click();
-        // もとのフレームに戻す
-        await driver.switchTo().defaultContent();
-        if (await this.isExistEle(seleRecap.panel_iframe, true, 2000)) {
-          let res = await this.driver.findElement(By.css(seleRecap.panel_iframe)).isDisplayed();
-          if (res) {
-            // 画層識別が表示されたらログインを諦めて、メールを飛ばす
-            logger.info("RECAPTCHA発生　手動でログインして！");
-            await mailOpe.send(logger, {
-              subject: `ログインできません[${this.code}]${conf.machine} RECAPTCHA発生`,
-              contents: `${conf.machine} ${this.code} にログインできません`,
-            });
-            return;
-          }
-        }
+        // 消えた？
+        // let iframe = await this.getEle(seleRecap.auth_iframe, 1000);
+        // await driver.switchTo().frame(iframe); // 違うフレームなのでそっちをターゲットに
+        // inputEle = await this.getEle(seleRecap.auth, 1000);
+        // await inputEle.click();
+        // // もとのフレームに戻す
+        // await driver.switchTo().defaultContent();
+        // if (await this.isExistEle(seleRecap.panel_iframe, true, 2000)) {
+        //   let res = await this.driver.findElement(By.css(seleRecap.panel_iframe)).isDisplayed();
+        //   if (res) {
+        //     // 画層識別が表示されたらログインを諦めて、メールを飛ばす
+        //     logger.info("RECAPTCHA発生　手動でログインして！");
+        //     await mailOpe.send(logger, {
+        //       subject: `ログインできません[${this.code}]${conf.machine} RECAPTCHA発生`,
+        //       contents: `${conf.machine} ${this.code} にログインできません`,
+        //     });
+        //     return;
+        //   }
+        // }
 
         ele = await this.getEle(seleInput.login, 1000);
         await this.clickEle(ele, 4000);
