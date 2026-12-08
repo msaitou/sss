@@ -19,8 +19,12 @@ class LfmBase extends BaseExecuter {
     let islogin = await sugCom.login();
     if (islogin) {
       // cm系のミッションはまとめてやるため、ここでは1つ扱いのダミーミッションにする
-      let cmMissionList = this.missionList.filter((m) => m.main.indexOf("cm_") === 0);
-      this.missionList = this.missionList.filter((m) => m.main.indexOf("cm_") === -1);
+      let cmMissionList = this.missionList.filter(
+        (m) => m.main.indexOf("cm_") === 0,
+      );
+      this.missionList = this.missionList.filter(
+        (m) => m.main.indexOf("cm_") === -1,
+      );
       if (cmMissionList.length) {
         this.missionList.push({ main: D.MISSION.CM });
       }
@@ -113,7 +117,8 @@ class LfmCommon extends LfmMissonSupper {
       logger.debug(11101);
       // リンクが存在することを確認
       let seleLoginLink = "div.pointClubHeader__login a[href='/login']";
-      if (this.isMob) seleLoginLink = "li.item__column a[href='https://lifemedia.jp/login']";
+      if (this.isMob)
+        seleLoginLink = "li.item__column a[href='https://lifemedia.jp/login']";
       if (await this.isExistEle(seleLoginLink, true, 2000)) {
         logger.debug(11102);
         let ele = await this.getEle(seleLoginLink, 2000);
@@ -123,18 +128,46 @@ class LfmCommon extends LfmMissonSupper {
           pass: "input[name='login[passwd]']",
           login: "input[name='commit']",
         };
-        // アカウント（メール）入力
-        let inputEle = await this.getEle(seleInput.id, 500);
-        await inputEle.clear();
-        inputEle.sendKeys(account[this.code].loginid);
+        let seleNiftyLogin = "form.stack__item>button";
+        let sele = {
+          id: "#id_user_id",
+          next: "#next",
+          pswd: "#id_pw",
+          login: "#login",
+        };
+        // if (this.isMob) seleNiftyLogin = "li.item__column a[href='https://lifemedia.jp/login']";
+        if (await this.isExistEle(seleNiftyLogin, true, 2000)) {
+          ele = await this.getEle(seleNiftyLogin, 2000);
+          await this.clickEle(ele, 2000); // ログイン入力画面へ遷移
+          if (await this.isExistEle(sele.id, true, 2000)) {
+            // アカウント（メール）入力
+            let inputEle = await this.getEle(sele.id, 500);
+            await inputEle.clear();
+            inputEle.sendKeys(account[this.code].loginid);
+            if (await this.isExistEle(sele.next, true, 2000)) {
+              ele = await this.getEle(sele.next, 500);
+              await this.clickEle(ele, 2000); // パスワード入力画面へ遷移
+  
+              if (await this.isExistEle(sele.pswd, true, 2000)) {
+                inputEle = await this.getEle(sele.pswd, 500);
+                await inputEle.clear();
+                inputEle.sendKeys(account[this.code].loginpass);
+                if (await this.isExistEle(sele.login, true, 2000)) {
+                  ele = await this.getEle(sele.login, 500);
+                  await this.clickEle(ele, 2000); // ログイン後
+                }
+              }
+            }
+          }
+        }
 
-        // パスワード入力
-        inputEle = await this.getEle(seleInput.pass, 500);
-        await inputEle.clear();
-        inputEle.sendKeys(account[this.code].loginpass);
+        // // パスワード入力
+        // inputEle = await this.getEle(seleInput.pass, 500);
+        // await inputEle.clear();
+        // inputEle.sendKeys(account[this.code].loginpass);
 
-        ele = await this.getEle(seleInput.login, 1000);
-        await this.clickEle(ele, 4000);
+        // ele = await this.getEle(seleInput.login, 1000);
+        // await this.clickEle(ele, 4000);
         // ログインできてるか、チェック
         if (await this.isExistEle(seleIsLoggedIn, true, 2000)) {
           // ログインできてるのでOK
@@ -183,7 +216,11 @@ class LfmCm extends LfmMissonSupper {
       await this.clickEle(eles[0], 2000);
       let wid = await driver.getWindowHandle();
       await this.changeWindow(wid); // 別タブに移動する
-      let cmManage = new PartsCmManage(this.para, this.cmMissionList, "https://lifemedia.cmnw.jp/game/");
+      let cmManage = new PartsCmManage(
+        this.para,
+        this.cmMissionList,
+        "https://lifemedia.cmnw.jp/game/",
+      );
       await cmManage.do();
       await driver.close(); // このタブを閉じて
       try {
@@ -213,7 +250,7 @@ class LfmQuizKentei extends LfmMissonSupper {
       ".enquete-list td.cate",
       ".enquete-list td.status>a", // 2
       "td>form>input[name='submit']",
-      "#pfx_interstitial_close"
+      "#pfx_interstitial_close",
     ];
     if (await this.isExistEle(sele[0], true, 2000)) {
       let ele0 = await this.getEle(sele[0], 3000);
@@ -225,11 +262,14 @@ class LfmQuizKentei extends LfmMissonSupper {
           let eles = await this.getEles(sele[1], 3000);
           let limit = eles.length;
           for (let i = 0; i < limit; i++) {
-            if (i !== 0 && (await this.isExistEle(sele[1], true, 2000))) eles = await this.getEles(sele[1], 3000);
+            if (i !== 0 && (await this.isExistEle(sele[1], true, 2000)))
+              eles = await this.getEles(sele[1], 3000);
             // let text = await eles[eles.length - 1].getText();
             if (await this.isExistEle(sele[2], true, 2000)) {
               let eles2 = await this.getEles(sele[2], 3000);
-              await driver.executeScript(`window.scrollTo(0, document.body.scrollHeight);`);
+              await driver.executeScript(
+                `window.scrollTo(0, document.body.scrollHeight);`,
+              );
               let ele = eles2[eles.length - 1];
               let ele2;
               try {
@@ -241,10 +281,10 @@ class LfmQuizKentei extends LfmMissonSupper {
               if (ele2 && ele2.length) {
                 ele = ele2[0];
                 await this.clickEle(ele, 3000);
-              }
-              else ele = eles2[eles.length - 1], 
-                await this.clickEle(ele, 3000, 0, true);
-              
+              } else
+                ((ele = eles2[eles.length - 1]),
+                  await this.clickEle(ele, 3000, 0, true));
+
               res = await QuizKentei.doKentei();
               await driver.navigate().refresh(); // 画面更新  しないとエラー画面になる
             }
@@ -292,13 +332,16 @@ class LfmAnqPark extends LfmMissonSupper {
           let eles = await this.getEles(sele[1], 3000);
           let limit = eles.length;
           for (let i = 0; i < limit; i++) {
-            if (i !== 0 && (await this.isExistEle(sele[1], true, 2000))) eles = await this.getEles(sele[1], 3000);
+            if (i !== 0 && (await this.isExistEle(sele[1], true, 2000)))
+              eles = await this.getEles(sele[1], 3000);
             else if (i !== 0) break;
             let text = await eles[eles.length - 1].getText();
             text = text.split("\n").join("").split("\n").join("");
             if (await this.isExistEle(sele[2], true, 2000)) {
               let eles2 = await this.getEles(sele[2], 3000);
-              await driver.executeScript(`window.scrollTo(0, document.body.scrollHeight);`);
+              await driver.executeScript(
+                `window.scrollTo(0, document.body.scrollHeight);`,
+              );
               let ele = eles2[eles.length - 1];
               let ele2 = null;
               try {

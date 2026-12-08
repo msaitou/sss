@@ -248,22 +248,27 @@ class EcnChinju extends EcnMissonSupper {
       ];
 
     await this.hideOverlay2();
-    // ポップアップから動線をクリックして遷移
-    if (await this.isExistEle(sele[0], true, 2000)) {
-      let ele = await this.getEle(sele[0], 2000);
-      await this.clickEle(ele, 1000); // ポップアップオープン
-      if (await this.isExistEle(sele[1], true, 2000)) {
-        ele = await this.getEle(sele[1], 1000);
-        await this.clickEle(ele, 100);
-        await this.ignoreKoukoku();
-        await this.hideOverlay2();
-        if (await this.isExistEle(sele[2], true, 2000)) {
-          let eles = await this.getEles(sele[2], 2000);
-          let choiceNum = libUtil.getRandomInt(0, eles.length);
-          await this.clickEle(eles[choiceNum], 100); // 同一ページを切り替えてます
-          return D.STATUS.DONE;
-        } else return D.STATUS.DONE;
+    try {
+      // ポップアップから動線をクリックして遷移
+      if (await this.isExistEle(sele[0], true, 2000)) {
+        let ele = await this.getEle(sele[0], 2000);
+        await this.clickEle(ele, 1000); // ポップアップオープン
+        if (await this.isExistEle(sele[1], true, 2000)) {
+          ele = await this.getEle(sele[1], 1000);
+          await this.clickEle(ele, 100);
+          await this.ignoreKoukoku();
+          await this.hideOverlay2();
+          if (await this.isExistEle(sele[2], true, 2000)) {
+            let eles = await this.getEles(sele[2], 2000);
+            let choiceNum = libUtil.getRandomInt(0, eles.length);
+            await this.clickEle(eles[choiceNum], 100); // 同一ページを切り替えてます
+            return D.STATUS.DONE;
+          } else return D.STATUS.DONE;
+        }
       }
+    }
+    catch (e) {
+      logger.warn(e);
     }
     return D.STATUS.FAIL;
   }
