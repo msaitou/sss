@@ -657,7 +657,7 @@ class PicRead extends PicMissonSupper {
     let res = D.STATUS.FAIL;
     await this.openUrl(this.targetUrl); // 操作ページ表示
     let se = {
-      [D.MISSION.READ_PRENEW]: "img[src*='magazineatpress']",
+      [D.MISSION.READ_PRENEW]: "img[src*='magazine/atpress']",
       [D.MISSION.READ_CAT]: "img[alt='ねこのきもち']",
       [D.MISSION.READ_DOG]: "img[alt='いぬのきもち']",
       [D.MISSION.READ_THANK]: "img[alt='サンキュ！']",
