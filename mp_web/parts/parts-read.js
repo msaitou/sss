@@ -162,11 +162,17 @@ class PartsRead extends BaseWebDriverWrapper {
   async hideOverlay() {
     let seleOver = ["div.overlay-item a.button-close",
       "#gn_interstitial_close_icon",
+      "#gn_interstitial_outer_area"
     ];
     for (let s of seleOver) {
       if (await this.silentIsExistEle(s, true, 3000)) {
         let ele = await this.getEle(s, 2000);
-        if (await ele.isDisplayed()) {
+        if (s == "#gn_interstitial_outer_area") {
+          await this.exeScriptNoTimeOut(`for (let t of document.querySelectorAll("${s}")){t.remove();}`);
+          await this.exeScriptNoTimeOut(`for (let t of document.querySelectorAll(".gn_inst_scroll_cancel")){t.setAttribute('class','');}`);
+          break;
+        }
+        else if (await ele.isDisplayed()) {
           await this.clickEle(ele, 2000);
         } else this.logger.debug("オーバーレイは表示されてないです");
       }

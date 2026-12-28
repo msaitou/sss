@@ -214,7 +214,7 @@ class CriCommon extends CriMissonSupper {
       );
     }
     // let seleIsLoggedIn = "p.g-navi__user__pt";
-    let seleIsLoggedIn = "a[href='/mypage/point_details']>p.text-default";
+    let seleIsLoggedIn = "a[href='/mypage/point_details']>p.text-attention";
     // if (this.isMob) seleIsLoggedIn = "p.HeaderNav__userPt";
     logger.debug(11100);
     // ログインしてるかチェック(ログインの印がないことを確認)
