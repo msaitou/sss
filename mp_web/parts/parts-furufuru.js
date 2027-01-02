@@ -260,6 +260,7 @@ class PartsFurufuru extends BaseWebDriverWrapper {
     //   }
     // }
     let seleOver = [
+      "#smarttag-adx-inst>div>button.smarttag-adx-inst__close-btn",
       "div#im_interstitial_b div.im_btn_b",
       "button.smarttag-adx-inst__close-btn",
       "#pfx_interstitial_close",
